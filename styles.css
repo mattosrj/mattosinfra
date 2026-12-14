@@ -18,3 +18,7 @@
 .contact-link-arrow{font-size:1.3rem;line-height:1;flex:0 0 auto}
 .contact-form[hidden],.contact-direct[hidden],.contact-link[hidden]{display:none!important}
 @media(max-width:510px){.contact-link{padding:14px 13px;gap:11px}.contact-link-icon{width:39px;height:39px;flex-basis:39px}.contact-link-copy strong{font-size:1rem}.contact-link-copy small{font-size:.86rem}}
+
+/* Sem formulario, centralizar os canais de contato e eliminar coluna vazia. */
+.contact-grid:has(> .contact-form[hidden]){grid-template-columns:minmax(0,760px);justify-content:center}
+.contact-grid:has(> .contact-form[hidden]) .contact-intro{width:100%}
