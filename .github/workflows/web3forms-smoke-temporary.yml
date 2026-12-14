@@ -1,0 +1,39 @@
+name: Teste temporario Web3Forms
+on:
+  push:
+    branches:
+      - feature/web3forms-contato
+jobs:
+  envio:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Enviar mensagem de teste sem dados pessoais de terceiros
+        run: |
+          python3 - <<'PY'
+          import json, re, urllib.request
+          from pathlib import Path
+          config = Path('config.js').read_text(encoding='utf-8')
+          match = re.search(r'web3formsAccessKey:\s*"([^"]+)"', config)
+          if not match:
+              raise SystemExit('Chave Web3Forms nao configurada')
+          payload = {
+              'access_key': match.group(1),
+              'name': 'Teste tecnico Mattos Infra',
+              'email': 'mattosinfra@gmail.com',
+              'subject': 'Teste automatico integracao Web3Forms Mattos Infra',
+              'message': 'Teste tecnico de integracao realizado pelo GitHub Actions. Nenhum atendimento necessario.',
+              'botcheck': False
+          }
+          request = urllib.request.Request('https://api.web3forms.com/submit',
+              data=json.dumps(payload).encode('utf-8'),
+              headers={'Content-Type': 'application/json', 'Accept': 'application/json'},
+              method='POST')
+          with urllib.request.urlopen(request, timeout=25) as response:
+              result = json.loads(response.read().decode('utf-8'))
+              print('HTTP:', response.status, 'sucesso:', result.get('success'))
+              if response.status != 200 or result.get('success') is not True:
+                  raise SystemExit('API Web3Forms nao confirmou a mensagem')
+          PY
