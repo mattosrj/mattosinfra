@@ -35,6 +35,8 @@
   }
   if (validEmail && emailLink) {
     emailLink.href = `mailto:${email}?subject=${encodeURIComponent("Contato pelo site — Mattos Infra & Tecnologia")}`;
+    const emailAddress = document.querySelector("#contact-email-address");
+    if (emailAddress) emailAddress.textContent = email;
     emailLink.hidden = false;
   }
   if ((validWhatsApp || validEmail) && directContainer) directContainer.hidden = false;
@@ -42,6 +44,11 @@
   const form = document.querySelector("#contact-form");
   const feedback = document.querySelector("#form-feedback");
   if (!form || !feedback) return;
+  // O formulário só aparece após configurar a chave pública enviada pelo Web3Forms.
+  const accessKey = String(config.web3formsAccessKey || "").trim();
+  const hasAccessKey = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(accessKey);
+  if (!hasAccessKey) return;
+  form.hidden = false;
   const submitButton = form.querySelector(".submit-button");
   const normalButtonContent = submitButton ? submitButton.innerHTML : "";
 
@@ -60,7 +67,7 @@
       return;
     }
     // Campo de armadilha para bots, mantido invisível para os visitantes.
-    if (form.elements.namedItem("_honey")?.value) return;
+    if (form.elements.namedItem("botcheck")?.checked) return;
 
     const name = form.elements.namedItem("nome").value.trim();
     const reply = form.elements.namedItem("email").value.trim();
@@ -78,26 +85,26 @@
     feedback.textContent = "Enviando sua mensagem...";
 
     try {
-      const response = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(email)}`, {
+      const response = await fetch("https://api.web3forms.com/submit", {
         method: "POST",
         headers: { "Content-Type": "application/json", "Accept": "application/json" },
         body: JSON.stringify({
-          nome: name,
+          access_key: accessKey,
+          name: name,
           email: reply,
+          subject: "Contato pelo site Mattos Infra: " + subject,
+          from_name: "Mattos Infra & Tecnologia",
           assunto: subject,
-          mensagem: message,
-          _subject: "Mattos Infra - contato pelo site: " + subject,
-          _template: "table",
-          _url: "https://mattosrj.github.io/mattosinfra/"
+          message: message,
+          botcheck: false
         })
       });
-      if (!response.ok) throw new Error("Falha no serviço de envio");
       const data = await response.json();
-      if (String(data.success).toLowerCase() !== "true") {
-        throw new Error("Serviço não confirmou recebimento");
+      if (!response.ok || data.success !== true) {
+        throw new Error("O Web3Forms não confirmou o envio");
       }
 
-      feedback.textContent = "Mensagem recebida pelo serviço de contato. Obrigado! Entraremos em contato.";
+      feedback.textContent = "O serviço confirmou o envio da mensagem. Obrigado! Entraremos em contato.";
       feedback.classList.add("success");
       form.reset();
     } catch (_) {
