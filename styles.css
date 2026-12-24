@@ -22,3 +22,91 @@
 /* Sem formulario, centralizar os canais de contato e eliminar coluna vazia. */
 .contact-grid:has(> .contact-form[hidden]){grid-template-columns:minmax(0,760px);justify-content:center}
 .contact-grid:has(> .contact-form[hidden]) .contact-intro{width:100%}
+
+/* Galeria do portfólio: integra-se aos temas existentes, sem dependências externas. */
+.projects-section {
+  background: var(--mi-section-a, #d7eafa);
+  color: var(--mi-text, #152f4b);
+}
+.projects-section .section-heading > p:not(.section-kicker) {
+  color: var(--mi-muted, #47617b);
+}
+.projects-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+}
+.project-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  background: var(--mi-panel, #fff);
+  border: 1px solid var(--mi-border, #c7d9e9);
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+}
+.project-visual {
+  min-height: 168px;
+  display: flex;
+  align-items: center;
+  gap: clamp(16px, 3vw, 28px);
+  padding: 26px 30px;
+  color: #f2f9ff;
+  background: linear-gradient(130deg, #142f4d, #244a65);
+}
+.project-visual--ofertas {
+  background: radial-gradient(circle at 25% 20%, #644b32, transparent 75%), linear-gradient(135deg, #152b45, #10213b);
+}
+.project-visual--renda {
+  background: radial-gradient(circle at 24% 20%, #285e59, transparent 75%), linear-gradient(135deg, #123b48, #10213b);
+}
+.project-illustration {
+  width: clamp(68px, 10vw, 102px);
+  height: auto;
+  flex-shrink: 0;
+}
+.project-visual span {
+  font-size: clamp(.95rem, 2vw, 1.3rem);
+  font-weight: 780;
+  letter-spacing: .015em;
+  line-height: 1.25;
+}
+.project-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 27px 30px 30px;
+}
+.project-content h3 {
+  margin: 0;
+  color: var(--mi-text, #152f4b);
+  font-size: clamp(1.3rem, 2vw, 1.55rem);
+}
+.project-content p {
+  color: var(--mi-muted, #47617b);
+  margin: 0;
+  line-height: 1.75;
+}
+.project-button {
+  margin-top: auto;
+  max-width: 100%;
+  color: #082538;
+}
+@media (min-width: 801px) and (max-width: 1050px) {
+  /* O novo item do menu não deve disputar espaço com a identidade ou o seletor de tema. */
+  .header-inner { gap: 12px; }
+  .site-nav { gap: 14px; }
+  .site-nav .nav-contact { padding-inline: 13px; }
+  .mi-theme-control { margin-left: 0; }
+}
+@media (max-width: 800px) {
+  .projects-grid { grid-template-columns: 1fr; gap: 16px; }
+}
+@media (max-width: 510px) {
+  .project-visual { min-height: 132px; padding: 20px 22px; }
+  .project-content { padding: 24px 20px; }
+  .project-button { width: 100%; }
+}
